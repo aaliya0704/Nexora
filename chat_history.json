@@ -14,5 +14,13 @@
     {
         "role": "assistant",
         "content": "I'm doing great, thank you! How about you?"
+    },
+    {
+        "role": "user",
+        "content": "hi there, my name is Aaliya"
+    },
+    {
+        "role": "assistant",
+        "content": "Hi Aaliya! It's nice to meet you. Is there anything specific you would like to talk about?"
     }
 ]

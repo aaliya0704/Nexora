@@ -167,6 +167,19 @@ def save_history():
         )
 
 
+def load_history():
+    global conversation_history
+
+    try:
+        with open("chat_history.json", "r", encoding="utf-8") as file:
+            conversation_history = json.load(file)
+
+        return True
+
+    except FileNotFoundError:
+        return False
+
+
 # -------------------------
 # Terminal Chat Interface
 # -------------------------
@@ -177,6 +190,9 @@ def main():
     print("🤖 Welcome to Nexora AI!")
     print("Type 'exit' to end the conversation.")
     print("=" * 50)
+
+    if load_history():
+        print("📂 Previous conversation loaded successfully.")
 
     while True:
         user_input = input("\nYou: ")
@@ -196,9 +212,12 @@ def main():
         if user_input.lower() == "/help":
             print("\n========== Nexora Help ==========")
             print("Available commands:\n")
-            print("/help   - Show this help menu")
-            print("/clear  - Clear the current conversation")
-            print("/exit   - Exit Nexora")
+            print("/help     - Show this help menu")
+            print("/history  - View the current conversation")
+            print("/save     - Save the conversation")
+            print("/load     - Load the last saved conversation")
+            print("/clear    - Clear the current conversation")
+            print("/exit     - Exit Nexora")
             print(
                 "\nYou can also ask me questions about programming, AI, technology, science, and much more!"
             )
@@ -229,6 +248,15 @@ def main():
             print("\nNexora: Conversation saved successfully.")
 
             continue
+
+        if user_input.lower() == "/load":
+            if load_history():
+                print("\nNexora: Conversation loaded successfully.")
+            else:
+                print("\nNexora: No saved conversation found.")
+
+            continue
+
         print("\nNexora: ", end="", flush=True)
 
         chat_response(user_input)
