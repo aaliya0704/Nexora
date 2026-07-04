@@ -152,8 +152,6 @@ def chat_response(user_input):
     if len(conversation_history) > MAX_HISTORY:
         conversation_history[:] = conversation_history[-MAX_HISTORY:]
 
-    print(f"\nConversation History: {len(conversation_history)} messages")
-
     return response
 
 
@@ -175,6 +173,43 @@ def main():
             print("\nNexora: Goodbye! Have a great day.")
             break
 
+        if user_input.lower() == "/clear":
+            conversation_history.clear()
+
+            print(
+                "\nNexora: Conversation history has been cleared. How can I help you?"
+            )
+
+            continue
+        if user_input.lower() == "/help":
+            print("\n========== Nexora Help ==========")
+            print("Available commands:\n")
+            print("/help   - Show this help menu")
+            print("/clear  - Clear the current conversation")
+            print("/exit   - Exit Nexora")
+            print(
+                "\nYou can also ask me questions about programming, AI, technology, science, and much more!"
+            )
+            print("=================================")
+
+            continue
+
+        if user_input.lower() == "/history":
+            if not conversation_history:
+                print("\nNexora: No conversation history available.")
+                continue
+            print("\n========== Conversation History ==========\n")
+
+            for message in conversation_history:
+                if message["role"] == "user":
+                    print(f"You: {message['content']}\n")
+
+                elif message["role"] == "assistant":
+                    print(f"Nexora: {message['content']}\n")
+
+            print("==========================================")
+
+            continue
         print("\nNexora: ", end="", flush=True)
 
         chat_response(user_input)
