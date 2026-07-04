@@ -6,6 +6,7 @@ from transformers import (
 )
 from threading import Thread
 import torch
+import json
 
 
 # -------------------------
@@ -13,6 +14,7 @@ import torch
 # -------------------------
 
 MODEL_NAME = "Qwen/Qwen2.5-1.5B-Instruct"
+CHAT_HISTORY_FILE = "chat_history.json"
 # -------------------------
 # Generation Configuration
 # -------------------------
@@ -155,6 +157,16 @@ def chat_response(user_input):
     return response
 
 
+def save_history():
+    with open(CHAT_HISTORY_FILE, "w", encoding="utf-8") as file:
+        json.dump(
+            conversation_history,
+            file,
+            indent=4,
+            ensure_ascii=False,
+        )
+
+
 # -------------------------
 # Terminal Chat Interface
 # -------------------------
@@ -208,6 +220,13 @@ def main():
                     print(f"Nexora: {message['content']}\n")
 
             print("==========================================")
+
+            continue
+
+        if user_input.lower() == "/save":
+            save_history()
+
+            print("\nNexora: Conversation saved successfully.")
 
             continue
         print("\nNexora: ", end="", flush=True)
