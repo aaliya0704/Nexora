@@ -171,13 +171,61 @@ def load_history():
     global conversation_history
 
     try:
-        with open("chat_history.json", "r", encoding="utf-8") as file:
-            conversation_history = json.load(file)
+        with open(CHAT_HISTORY_FILE, "r", encoding="utf-8") as file:
+            loaded_history = json.load(
+                file
+            )  # this reads + converts the contents of the json file into a python objects and stores them in a new variable named loaded_history.
+    # Now the loaded_history is a list of small dictionaries each dictionary is a past conversation messages between nexora and the user
+    # once the loaded_history list is ready, we validate it
+    # here we describe the 3 possible errors that could occur while reading the file, so we make provision to handle those errors by raising exceptions for each error.
 
-        return True
+    except (
+        FileNotFoundError
+    ):  # if the json file to be read cannot be found,then this exception is raised
+        return "missing"
 
-    except FileNotFoundError:
-        return False
+    except json.JSONDecodeError as error:  # this exception is raised if the contents of the file being read are changed in a way that they cannot be converted into python objects. the error info is stored in the variable "error", so that we can access the line number, column number, and other details of that error.
+        print(
+            f"\nNexora: The saved conversation file contains invalid JSON "
+            f"(line {error.lineno}, column {error.colno})."  # displaying the line number and column number of error
+        )
+        return "error"
+
+    except OSError as error:
+        print(f"\nNexora: Could not read the conversation file: {error}")
+        return "error"
+
+    # checking if the loaded json data in loaded_history variable is a list, if it is not a list we return "error":
+    if not isinstance(
+        loaded_history, list
+    ):  # if loaded_history is not a list return error:
+        print("\nNexora: Invalid  conversation history format.")
+        return "error"
+
+    for index, message in enumerate(
+        loaded_history
+    ):  # taking one message dictionary from the loaded_history list at a time, here the enumerate() gives us the index of the message as well aling with the message.
+        if not isinstance(
+            message, dict
+        ):  # checking if the current message being iterated over is a dictionary, if not then we return "error":
+            print(f"\nNexora: Invalid message at position {index}.")
+            return "error"
+
+        if (
+            message.get("role") not in ["user", "assistant"]
+        ):  # extracting(.get()) the role value of the message dictionary and checking if it is one of the list members ["user" or "assistant"] -> if it is neither of the two, return "error"
+            print(f"\nNexora: Invalid message role at position {index}.")
+            return "error"
+
+        if not isinstance(
+            message.get("content"), str
+        ):  # checking of the content value of the message dictionary is a string -> if not then we return "error"
+            print(f"\nNexora: Invalid message content at position {index}.")
+            return "error"
+
+        # after the loaded_history has passed all the validations and checks -> we load it into the conversation_history list we had declared globally earlier:
+    conversation_history = loaded_history
+    return "loaded"
 
 
 # -------------------------
@@ -187,12 +235,13 @@ def load_history():
 
 def main():
     print("=" * 50)
-    print("🤖 Welcome to Nexora AI!")
+    print("Welcome to Nexora AI!")
     print("Type 'exit' to end the conversation.")
     print("=" * 50)
 
-    if load_history():
-        print("📂 Previous conversation loaded successfully.")
+    history_status = load_history()
+    if history_status == "loaded":
+        print("Previous conversation loaded successfully.")
 
     while True:
         user_input = input("\nYou: ")
@@ -249,10 +298,14 @@ def main():
 
             continue
 
-        if user_input.lower() == "/load":
-            if load_history():
+        if user_input.lower() == "/load":  # checks if the user input is /load
+            # user_input -> contains whatever the user typed -> it is converted into lower case
+            # if the user input is /load -> calls the load_history() -> that function reads + converts the JSON contents of the chat_history .json file into python objects and stores that into the loaded_history list, validates that list. the validations returns one of the 3 results: "loaded"/"missing"/"error" -> this value is returned by the load_history() and the returned value is assigned to history_status variable
+            history_status = load_history()
+
+            if history_status == "loaded":
                 print("\nNexora: Conversation loaded successfully.")
-            else:
+            elif history_status == "missing":
                 print("\nNexora: No saved conversation found.")
 
             continue
